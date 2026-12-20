@@ -1,0 +1,17 @@
+# Free Pascal / Lazarus build output
+*.o
+*.ppu
+*.compiled
+*.res
+*.exe
+*.dll
+*.so
+lib/
+backup/
+ppas.sh
+ppas.bat
+/src/pascalrest
+
+# Docs
+/site/
+.venv/

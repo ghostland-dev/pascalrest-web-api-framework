@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Free Pascal
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fpc
+      - name: Compile
+        working-directory: src
+        run: fpc -O2 -vewn pascalrest.lpr
+
+  smoke-test:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        run: docker compose up -d --build --wait
+      - name: Call the API
+        run: |
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://localhost:3000/health
+          curl -fsS http://localhost:3000/api/v1/users
+          curl -fsS -X POST http://localhost:3000/api/v1/users \
+            -H 'Content-Type: application/json' \
+            -d '{"last_name":"Hopper","first_name":"Grace","email":"grace@example.com","password":"s3cret"}'
+      - name: Logs
+        if: always()
+        run: docker compose logs
